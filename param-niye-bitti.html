@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Param Niye Bitti?</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e11;
+    --surface: #1a1820;
+    --surface2: #221f2b;
+    --border: #2e2a3a;
+    --accent: #c084fc;
+    --accent2: #f0abfc;
+    --accent3: #818cf8;
+    --danger: #f87171;
+    --success: #34d399;
+    --text: #f1eeff;
+    --muted: #8b7fa8;
+    --card-shadow: 0 4px 24px rgba(192,132,252,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 0 20px;
+    z-index: 100;
+  }
+  .nav-btn {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 4px; background: none; border: none;
+    color: var(--muted); cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px; transition: color 0.2s;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn svg { width: 22px; height: 22px; }
+
+  /* HEADER */
+  header {
+    padding: 56px 20px 20px;
+    background: linear-gradient(180deg, #1a1029 0%, var(--bg) 100%);
+  }
+  .header-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+  .month-selector {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 6px 14px;
+    font-family: 'Syne', sans-serif; font-size: 13px;
+    font-weight: 600; color: var(--text); cursor: pointer;
+    user-select: none;
+  }
+  .month-selector span { font-size: 16px; }
+
+  /* SCREENS */
+  .screen { display: none; padding: 0 20px; }
+  .screen.active { display: block; }
+
+  /* SUMMARY CARDS */
+  .summary-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin: 20px 0;
+  }
+  .sum-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px;
+    box-shadow: var(--card-shadow);
+  }
+  .sum-card.full { grid-column: 1/-1; }
+  .sum-label {
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--muted); margin-bottom: 6px;
+  }
+  .sum-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px; font-weight: 700;
+  }
+  .sum-value.danger { color: var(--danger); }
+  .sum-value.accent { color: var(--accent); }
+  .sum-value.success { color: var(--success); }
+  .sum-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* CATEGORY BARS */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700;
+    margin: 24px 0 12px; color: var(--text);
+  }
+  .cat-bar-wrap { margin-bottom: 10px; }
+  .cat-bar-header {
+    display: flex; justify-content: space-between;
+    font-size: 13px; margin-bottom: 5px;
+  }
+  .cat-bar-name { color: var(--text); }
+  .cat-bar-amt { color: var(--muted); font-weight: 500; }
+  .cat-bar-bg {
+    height: 8px; background: var(--surface2);
+    border-radius: 4px; overflow: hidden;
+  }
+  .cat-bar-fill {
+    height: 100%; border-radius: 4px;
+    transition: width 0.6s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* CHARTS */
+  .charts-grid {
+    display: grid; gap: 16px; margin-top: 8px;
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px;
+  }
+  .chart-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 700;
+    margin-bottom: 16px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  canvas { width: 100% !important; }
+
+  /* TRANSACTIONS */
+  .tx-list { display: flex; flex-direction: column; gap: 8px; }
+  .tx-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    animation: slideIn 0.2s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .tx-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .tx-info { flex: 1; }
+  .tx-cat { font-size: 13px; font-weight: 500; }
+  .tx-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .tx-note { font-size: 11px; color: var(--muted); margin-top: 2px; font-style: italic; }
+  .tx-amt {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700;
+    color: var(--danger);
+  }
+  .tx-delete {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; padding: 4px; font-size: 16px;
+    transition: color 0.2s;
+  }
+  .tx-delete:hover { color: var(--danger); }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-state .emoji { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ADD FORM */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 24px; margin-top: 8px;
+  }
+  .form-group { margin-bottom: 16px; }
+  label {
+    display: block; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--muted); margin-bottom: 8px;
+    font-weight: 500;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 15px; outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+  input[type="number"] { font-family: 'Syne', sans-serif; font-size: 20px; }
+  select option { background: var(--surface2); }
+
+  .cat-chips {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .cat-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 8px 14px;
+    font-size: 13px; cursor: pointer;
+    transition: all 0.15s; color: var(--text);
+    white-space: nowrap;
+  }
+  .cat-chip.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0f0e11; font-weight: 600;
+  }
+
+  .btn-primary {
+    width: 100%; padding: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    border: none; border-radius: 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700;
+    color: #0f0e11; cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+  .btn-primary:active { opacity: 0.85; transform: scale(0.98); }
+
+  .btn-outline {
+    width: 100%; padding: 12px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    color: var(--muted); cursor: pointer;
+    margin-top: 8px; transition: all 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* CUSTOM CATEGORY */
+  .custom-cat-input {
+    display: flex; gap: 8px; margin-top: 12px;
+  }
+  .custom-cat-input input { flex: 1; }
+  .btn-add-cat {
+    background: var(--accent); border: none;
+    border-radius: 12px; padding: 0 16px;
+    color: #0f0e11; font-weight: 700;
+    cursor: pointer; font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* MONTH MODAL */
+  .modal-overlay {
+    display: none; position: fixed;
+    inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 200; align-items: flex-end;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    border: 1px solid var(--border);
+    padding: 24px; width: 100%;
+    max-height: 70vh; overflow-y: auto;
+  }
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 700;
+    margin-bottom: 16px;
+  }
+  .month-option {
+    padding: 14px 16px; border-radius: 12px;
+    cursor: pointer; transition: background 0.15s;
+    display: flex; justify-content: space-between;
+    align-items: center; font-size: 15px;
+  }
+  .month-option:hover { background: var(--surface2); }
+  .month-option.active { color: var(--accent); font-weight: 600; }
+  .month-total { font-size: 13px; color: var(--muted); }
+
+  /* SETTINGS */
+  .settings-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 18px;
+    margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .settings-label { font-size: 15px; }
+  .settings-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .btn-danger {
+    padding: 8px 16px; background: rgba(248,113,113,0.1);
+    border: 1px solid var(--danger); border-radius: 10px;
+    color: var(--danger); font-size: 13px;
+    font-weight: 600; cursor: pointer;
+  }
+
+  .divider {
+    height: 1px; background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* COMPARE */
+  .compare-months {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-bottom: 20px;
+  }
+  .compare-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 14px;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 14px; width: 100%;
+  }
+
+  .toast {
+    position: fixed; top: 20px; left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--success); color: #0f0e11;
+    padding: 12px 24px; border-radius: 20px;
+    font-weight: 600; font-size: 14px;
+    z-index: 999; transition: transform 0.3s ease;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .progress-ring {
+    display: flex; justify-content: center;
+    margin: 8px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast">✓ Kaydedildi</div>
+
+<!-- MONTH MODAL -->
+<div class="modal-overlay" id="monthModal">
+  <div class="modal">
+    <div class="modal-title">📅 Ay Seç</div>
+    <div id="monthList"></div>
+  </div>
+</div>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div style="font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Nereye Gidiyor?</div>
+      <h1>Param<br>Niye Bitti?</h1>
+    </div>
+    <div class="month-selector" onclick="openMonthModal()">
+      <span>📅</span>
+      <span id="currentMonthLabel">—</span>
+    </div>
+  </div>
+</header>
+
+<!-- SCREENS -->
+<div class="screen active" id="screen-home">
+  <div class="summary-grid">
+    <div class="sum-card full">
+      <div class="sum-label">Bu Ay Toplam Harcama</div>
+      <div class="sum-value danger" id="totalSpend">₺0</div>
+      <div class="sum-sub" id="txCount">0 işlem</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">En Çok</div>
+      <div class="sum-value accent" id="topCat" style="font-size:16px">—</div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-label">Günlük Ort.</div>
+      <div class="sum-value" id="dailyAvg" style="font-size:18px">₺0</div>
+    </div>
+  </div>
+
+  <div class="section-title">Kategorilere Göre</div>
+  <div id="catBars"></div>
+
+  <div class="section-title">Son İşlemler</div>
+  <div class="tx-list" id="recentTx"></div>
+</div>
+
+<div class="screen" id="screen-add">
+  <div class="form-card">
+    <div class="form-group">
+      <label>Tutar (₺)</label>
+      <input type="number" id="amountInput" placeholder="0" inputmode="decimal">
+    </div>
+
+    <div class="form-group">
+      <label>Kategori</label>
+      <div class="cat-chips" id="catChips"></div>
+      <div class="custom-cat-input">
+        <input type="text" id="newCatInput" placeholder="Özel kategori ekle...">
+        <button class="btn-add-cat" onclick="addCustomCat()">+</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Tarih</label>
+      <input type="date" id="dateInput">
+    </div>
+
+    <button class="btn-primary" onclick="saveTransaction()">💾 Kaydet</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-analytics">
+  <div style="margin-top:8px">
+    <div class="section-title">Kategori Dağılımı</div>
+    <div class="chart-card">
+      <canvas id="pieChart" height="260"></canvas>
+    </div>
+
+    <div class="section-title" style="margin-top:20px">Aylık Karşılaştırma</div>
+    <div class="chart-card">
+      <canvas id="barChart" height="220"></canvas>
+    </div>
+
+    <div class="section-title" style="margin-top:20px">Aylara Göre Karşılaştır</div>
+    <div class="compare-months">
+      <select class="compare-select" id="cmpMonth1"></select>
+      <select class="compare-select" id="cmpMonth2"></select>
+    </div>
+    <div id="compareResult"></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-list">
+  <div style="margin-top:8px">
+    <div class="section-title">Tüm İşlemler — <span id="listMonthLabel" style="color:var(--accent)"></span></div>
+    <div class="tx-list" id="allTxList"></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-settings">
+  <div style="margin-top:16px">
+    <div class="section-title">Ayarlar</div>
+    <div class="settings-item">
+      <div>
+        <div class="settings-label">Bu Ayı Sıfırla</div>
+        <div class="settings-sub">Sadece bu ayın verileri silinir</div>
+      </div>
+      <button class="btn-danger" onclick="clearCurrentMonth()">Sıfırla</button>
+    </div>
+    <div class="settings-item">
+      <div>
+        <div class="settings-label">Tüm Verileri Sil</div>
+        <div class="settings-sub">Tüm aylar silinir, geri alınamaz</div>
+      </div>
+      <button class="btn-danger" onclick="clearAll()">Sil</button>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title">Kategorileri Yönet</div>
+    <div class="cat-chips" id="settingsCats" style="gap:8px"></div>
+    <div style="margin-top:12px;color:var(--muted);font-size:13px">Özel kategoriye tıklayarak silebilirsiniz.</div>
+
+    <div class="divider"></div>
+    <div style="text-align:center;color:var(--muted);font-size:12px;padding:8px">
+      Param Niye Bitti? • Veriler sadece bu cihazda
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <button class="nav-btn active" onclick="showScreen('home',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Ana
+  </button>
+  <button class="nav-btn" onclick="showScreen('add',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Ekle
+  </button>
+  <button class="nav-btn" onclick="showScreen('analytics',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Analiz
+  </button>
+  <button class="nav-btn" onclick="showScreen('list',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    Liste
+  </button>
+  <button class="nav-btn" onclick="showScreen('settings',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    Ayarlar
+  </button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// ── STATE ──────────────────────────────────────────────
+const DEFAULT_CATS = [
+  {id:'market', label:'🛒 Market', color:'#c084fc'},
+  {id:'fatura', label:'📄 Fatura', color:'#818cf8'},
+  {id:'ulasim', label:'🚗 Ulaşım', color:'#38bdf8'},
+  {id:'yemek', label:'🍔 Yemek', color:'#fb923c'},
+  {id:'saglik', label:'💊 Sağlık', color:'#34d399'},
+  {id:'giyim', label:'👗 Giyim', color:'#f472b6'},
+  {id:'eglence', label:'🎬 Eğlence', color:'#fbbf24'},
+  {id:'egitim', label:'📚 Eğitim', color:'#a78bfa'},
+  {id:'diger', label:'📦 Diğer', color:'#94a3b8'},
+];
+
+let state = {
+  currentMonth: '',
+  transactions: {},
+  customCats: [],
+};
+
+function loadState() {
+  const saved = localStorage.getItem('pnb_state');
+  if (saved) {
+    try { state = JSON.parse(saved); } catch(e) {}
+  }
+  const now = new Date();
+  const key = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  if (!state.currentMonth) state.currentMonth = key;
+  if (!state.transactions) state.transactions = {};
+  if (!state.customCats) state.customCats = [];
+  if (!state.transactions[key]) state.transactions[key] = [];
+}
+
+function saveState() {
+  localStorage.setItem('pnb_state', JSON.stringify(state));
+}
+
+function allCats() {
+  return [...DEFAULT_CATS, ...state.customCats];
+}
+
+function getCat(id) {
+  return allCats().find(c => c.id === id) || {id, label: id, color: '#94a3b8'};
+}
+
+// ── MONTH ──────────────────────────────────────────────
+const MONTHS_TR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+
+function monthLabel(key) {
+  const [y, m] = key.split('-');
+  return `${MONTHS_TR[parseInt(m)-1]} ${y}`;
+}
+
+function currentTxs() {
+  return state.transactions[state.currentMonth] || [];
+}
+
+function allMonthKeys() {
+  const now = new Date();
+  const keys = new Set(Object.keys(state.transactions));
+  // Add last 6 months
+  for (let i = 0; i < 6; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    keys.add(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);
+  }
+  return Array.from(keys).sort().reverse();
+}
+
+function updateCurrentMonthLabel() {
+  document.getElementById('currentMonthLabel').textContent = monthLabel(state.currentMonth);
+  document.getElementById('listMonthLabel').textContent = monthLabel(state.currentMonth);
+}
+
+// ── HOME ───────────────────────────────────────────────
+function renderHome() {
+  const txs = currentTxs();
+  const total = txs.reduce((s, t) => s + t.amount, 0);
+  document.getElementById('totalSpend').textContent = formatMoney(total);
+  document.getElementById('txCount').textContent = `${txs.length} işlem`;
+
+  // Daily avg (days passed in month)
+  const now = new Date();
+  const [y, m] = state.currentMonth.split('-');
+  const isCurrentMonth = parseInt(y) === now.getFullYear() && parseInt(m) === now.getMonth()+1;
+  const daysPassed = isCurrentMonth ? now.getDate() : new Date(parseInt(y), parseInt(m), 0).getDate();
+  const daily = daysPassed > 0 ? total / daysPassed : 0;
+  document.getElementById('dailyAvg').textContent = formatMoney(daily);
+
+  // Category totals
+  const catTotals = {};
+  txs.forEach(t => {
+    catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
+  });
+  const sorted = Object.entries(catTotals).sort((a,b) => b[1]-a[1]);
+  const topCat = sorted[0];
+  document.getElementById('topCat').textContent = topCat ? getCat(topCat[0]).label : '—';
+
+  // Category bars
+  const barsEl = document.getElementById('catBars');
+  if (sorted.length === 0) {
+    barsEl.innerHTML = '<div style="color:var(--muted);font-size:14px;padding:12px 0">Henüz harcama yok.</div>';
+  } else {
+    barsEl.innerHTML = sorted.map(([catId, amt]) => {
+      const cat = getCat(catId);
+      const pct = total > 0 ? (amt/total*100).toFixed(0) : 0;
+      return `
+        <div class="cat-bar-wrap">
+          <div class="cat-bar-header">
+            <span class="cat-bar-name">${cat.label}</span>
+            <span class="cat-bar-amt">${formatMoney(amt)} · %${pct}</span>
+          </div>
+          <div class="cat-bar-bg">
+            <div class="cat-bar-fill" style="width:${pct}%;background:${cat.color}"></div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // Recent transactions (last 5)
+  const recent = [...txs].reverse().slice(0, 5);
+  const recentEl = document.getElementById('recentTx');
+  if (recent.length === 0) {
+    recentEl.innerHTML = `<div class="empty-state"><div class="emoji">💸</div><p>Harcama eklemek için + butonuna bas</p></div>`;
+  } else {
+    recentEl.innerHTML = recent.map(tx => txHTML(tx)).join('');
+  }
+}
+
+// ── LIST ───────────────────────────────────────────────
+function renderList() {
+  const txs = [...currentTxs()].reverse();
+  const el = document.getElementById('allTxList');
+  if (txs.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="emoji">📭</div><p>Bu ayda harcama yok</p></div>`;
+  } else {
+    el.innerHTML = txs.map(tx => txHTML(tx)).join('');
+  }
+}
+
+function txHTML(tx) {
+  const cat = getCat(tx.category);
+  const d = new Date(tx.date + 'T12:00:00');
+  const dateStr = `${d.getDate()} ${MONTHS_TR[d.getMonth()]}`;
+  return `
+    <div class="tx-item" id="tx-${tx.id}">
+      <div class="tx-icon" style="background:${cat.color}22">${cat.label.split(' ')[0]}</div>
+      <div class="tx-info">
+        <div class="tx-cat">${cat.label.split(' ').slice(1).join(' ')}</div>
+        <div class="tx-date">${dateStr}</div>
+      </div>
+      <div class="tx-amt">${formatMoney(tx.amount)}</div>
+      <button class="tx-delete" onclick="deleteTransaction('${tx.id}')">✕</button>
+    </div>`;
+}
+
+// ── ADD ────────────────────────────────────────────────
+let selectedCat = null;
+
+function renderCatChips() {
+  const el = document.getElementById('catChips');
+  el.innerHTML = allCats().map(cat => `
+    <div class="cat-chip ${selectedCat === cat.id ? 'selected' : ''}"
+         onclick="selectCat('${cat.id}')">${cat.label}</div>
+  `).join('');
+}
+
+function selectCat(id) {
+  selectedCat = id;
+  renderCatChips();
+}
+
+function addCustomCat() {
+  const input = document.getElementById('newCatInput');
+  const name = input.value.trim();
+  if (!name) return;
+  const id = 'custom_' + Date.now();
+  const colors = ['#f472b6','#fb923c','#38bdf8','#a3e635','#e879f9'];
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  const label = name.startsWith('✨') ? name : `✨ ${name}`;
+  state.customCats.push({id, label, color});
+  saveState();
+  input.value = '';
+  selectedCat = id;
+  renderCatChips();
+  renderSettingsCats();
+}
+
+function saveTransaction() {
+  const amount = parseFloat(document.getElementById('amountInput').value);
+  if (!amount || amount <= 0) { alert('Lütfen geçerli bir tutar gir.'); return; }
+  if (!selectedCat) { alert('Lütfen bir kategori seç.'); return; }
+  const date = document.getElementById('dateInput').value;
+  if (!date) { alert('Lütfen tarih seç.'); return; }
+
+  const tx = {
+    id: Date.now().toString(),
+    amount,
+    category: selectedCat,
+    date,
+  };
+
+  if (!state.transactions[state.currentMonth]) state.transactions[state.currentMonth] = [];
+  state.transactions[state.currentMonth].push(tx);
+  saveState();
+
+  // Reset
+  document.getElementById('amountInput').value = '';
+  document.getElementById('dateInput').value = todayStr();
+  selectedCat = null;
+  renderCatChips();
+  showToast('Kaydedildi 💾');
+  showScreen('home', document.querySelector('.nav-btn'));
+}
+
+function deleteTransaction(id) {
+  if (!confirm('Bu işlem silinsin mi?')) return;
+  state.transactions[state.currentMonth] = currentTxs().filter(t => t.id !== id);
+  saveState();
+  renderHome();
+  renderList();
+  renderAnalytics();
+}
+
+// ── ANALYTICS ─────────────────────────────────────────
+let pieChartInst = null;
+let barChartInst = null;
+
+function renderAnalytics() {
+  const txs = currentTxs();
+  const catTotals = {};
+  txs.forEach(t => {
+    catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
+  });
+  const entries = Object.entries(catTotals).sort((a,b) => b[1]-a[1]);
+
+  // PIE
+  const pieCtx = document.getElementById('pieChart').getContext('2d');
+  if (pieChartInst) pieChartInst.destroy();
+  if (entries.length === 0) {
+    pieCtx.clearRect(0,0,300,260);
+    pieCtx.fillStyle = '#8b7fa8';
+    pieCtx.font = '14px DM Sans';
+    pieCtx.textAlign = 'center';
+    pieCtx.fillText('Veri yok', 150, 130);
+  } else {
+    pieChartInst = new Chart(pieCtx, {
+      type: 'doughnut',
+      data: {
+        labels: entries.map(([id]) => getCat(id).label),
+        datasets: [{
+          data: entries.map(([,v]) => v),
+          backgroundColor: entries.map(([id]) => getCat(id).color),
+          borderColor: '#1a1820',
+          borderWidth: 3,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { color: '#f1eeff', font: { family: 'DM Sans', size: 12 }, padding: 16 }
+          },
+          tooltip: {
+            callbacks: {
+              label: ctx => ` ${formatMoney(ctx.parsed)}`
+            }
+          }
+        },
+        cutout: '60%',
+      }
+    });
+  }
+
+  // BAR - last 6 months
+  const months = allMonthKeys().slice(0, 6).reverse();
+  const barCtx = document.getElementById('barChart').getContext('2d');
+  if (barChartInst) barChartInst.destroy();
+  barChartInst = new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: months.map(k => {
+        const [y,m] = k.split('-');
+        return MONTHS_TR[parseInt(m)-1].substring(0,3);
+      }),
+      datasets: [{
+        label: 'Harcama',
+        data: months.map(k => (state.transactions[k] || []).reduce((s,t) => s+t.amount, 0)),
+        backgroundColor: months.map(k => k === state.currentMonth ? '#c084fc' : '#2e2a3a'),
+        borderRadius: 8,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: { label: ctx => ` ${formatMoney(ctx.parsed.y)}` }
+        }
+      },
+      scales: {
+        x: { grid: { color: '#2e2a3a' }, ticks: { color: '#8b7fa8' } },
+        y: {
+          grid: { color: '#2e2a3a' }, ticks: {
+            color: '#8b7fa8',
+            callback: v => v >= 1000 ? `${(v/1000).toFixed(0)}K` : v
+          }
+        }
+      }
+    }
+  });
+
+  // Compare selects
+  const allKeys = allMonthKeys();
+  const sel1 = document.getElementById('cmpMonth1');
+  const sel2 = document.getElementById('cmpMonth2');
+  [sel1, sel2].forEach((sel, i) => {
+    sel.innerHTML = allKeys.map(k => `<option value="${k}" ${k === (i===0 ? allKeys[1] : allKeys[0]) ? 'selected' : ''}>${monthLabel(k)}</option>`).join('');
+  });
+  renderCompare();
+}
+
+function renderCompare() {
+  const k1 = document.getElementById('cmpMonth1').value;
+  const k2 = document.getElementById('cmpMonth2').value;
+  const t1 = (state.transactions[k1] || []).reduce((s,t) => s+t.amount, 0);
+  const t2 = (state.transactions[k2] || []).reduce((s,t) => s+t.amount, 0);
+  const diff = t1 - t2;
+  const pct = t2 > 0 ? Math.abs(diff/t2*100).toFixed(0) : 0;
+  const el = document.getElementById('compareResult');
+  el.innerHTML = `
+    <div class="sum-card" style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+        <div><div class="sum-label">${monthLabel(k1)}</div><div class="sum-value" style="font-size:20px;color:var(--accent)">${formatMoney(t1)}</div></div>
+        <div style="text-align:right"><div class="sum-label">${monthLabel(k2)}</div><div class="sum-value" style="font-size:20px;color:var(--accent3)">${formatMoney(t2)}</div></div>
+      </div>
+      <div style="padding-top:12px;border-top:1px solid var(--border);font-size:14px;color:${diff>0?'var(--danger)':'var(--success)'}">
+        ${diff > 0 ? `📈 ${monthLabel(k1)}'da %${pct} daha fazla harcadın` : diff < 0 ? `📉 ${monthLabel(k1)}'da %${pct} daha az harcadın` : '🎯 İki ay eşit'}
+      </div>
+    </div>`;
+}
+
+document.getElementById('cmpMonth1').addEventListener('change', renderCompare);
+document.getElementById('cmpMonth2').addEventListener('change', renderCompare);
+
+// ── SETTINGS ──────────────────────────────────────────
+function renderSettingsCats() {
+  const el = document.getElementById('settingsCats');
+  el.innerHTML = [
+    ...DEFAULT_CATS.map(c => `<div class="cat-chip" style="opacity:0.5;cursor:default">${c.label}</div>`),
+    ...state.customCats.map(c => `<div class="cat-chip" onclick="removeCustomCat('${c.id}')" title="Sil">${c.label} ✕</div>`)
+  ].join('');
+}
+
+function removeCustomCat(id) {
+  if (!confirm('Bu kategori silinsin mi?')) return;
+  state.customCats = state.customCats.filter(c => c.id !== id);
+  saveState();
+  renderCatChips();
+  renderSettingsCats();
+}
+
+function clearCurrentMonth() {
+  if (!confirm(`${monthLabel(state.currentMonth)} verileri silinsin mi?`)) return;
+  state.transactions[state.currentMonth] = [];
+  saveState();
+  renderHome();
+  renderList();
+  renderAnalytics();
+  showToast('Ay sıfırlandı');
+}
+
+function clearAll() {
+  if (!confirm('TÜM veriler silinsin mi? Bu işlem geri alınamaz!')) return;
+  state.transactions = {};
+  saveState();
+  renderHome();
+  renderList();
+  renderAnalytics();
+  showToast('Tüm veriler silindi');
+}
+
+// ── MONTH MODAL ───────────────────────────────────────
+function openMonthModal() {
+  const keys = allMonthKeys();
+  const el = document.getElementById('monthList');
+  el.innerHTML = keys.map(k => {
+    const total = (state.transactions[k] || []).reduce((s,t) => s+t.amount, 0);
+    return `
+      <div class="month-option ${k === state.currentMonth ? 'active' : ''}" onclick="selectMonth('${k}')">
+        <span>${monthLabel(k)}</span>
+        <span class="month-total">${total > 0 ? formatMoney(total) : '—'}</span>
+      </div>`;
+  }).join('');
+  document.getElementById('monthModal').classList.add('open');
+}
+
+function selectMonth(key) {
+  state.currentMonth = key;
+  saveState();
+  document.getElementById('monthModal').classList.remove('open');
+  updateCurrentMonthLabel();
+  renderHome();
+  renderList();
+  renderAnalytics();
+}
+
+document.getElementById('monthModal').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('open');
+});
+
+// ── NAV ───────────────────────────────────────────────
+function showScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (btn) {
+    const btns = document.querySelectorAll('.nav-btn');
+    const idx = Array.from(btns).indexOf(btn);
+    if (idx >= 0) btns[idx].classList.add('active');
+  }
+  if (name === 'analytics') renderAnalytics();
+  if (name === 'list') renderList();
+  if (name === 'settings') renderSettingsCats();
+  if (name === 'add') renderCatChips();
+}
+
+// ── UTILS ─────────────────────────────────────────────
+function formatMoney(n) {
+  return '₺' + n.toLocaleString('tr-TR', {minimumFractionDigits:0, maximumFractionDigits:0});
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = '✓ ' + msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── INIT ──────────────────────────────────────────────
+loadState();
+document.getElementById('dateInput').value = todayStr();
+updateCurrentMonthLabel();
+renderHome();
+renderCatChips();
+</script>
+</body>
+</html>
